@@ -1,9 +1,10 @@
 # このファイルを config.toml にコピーして使います(config.toml は Git に入りません)。
 
 # 収集する RSS / Atom フィード。name は下書きの出典表示に使います。
+# 下の2件は 2026-12-12 にブラウザで RSS が返ることを確認済みです。
 [[feeds]]
-name = "Anthropic News"
-url = "https://www.anthropic.com/news/rss.xml"
+name = "Google AI Blog"
+url = "https://blog.google/innovation-and-ai/technology/ai/rss/"
 
 [[feeds]]
 name = "OpenAI News"
