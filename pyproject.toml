@@ -1,6 +1,6 @@
 [project]
 name = "note-semi-auto"
-version = "0.1.0"
+version = "0.2.0"
 description = "note向け半自動記事パイプライン(情報収集 → AI下書き → 人間が確認して公開)"
 requires-python = ">=3.11"
 dependencies = [
