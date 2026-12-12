@@ -19,6 +19,21 @@ RSSフィード ──collect──▶ data/items.jsonl ──draft(Claude)─�
    - `【要追記: …】` の目印(自分で試した結果・体験を書く場所)
    - 末尾に公開前チェックリスト(HTMLコメント)
 
+## 無料で使う(APIキーなし)
+
+Claude API(従量課金)を使わずに回す方法です。下書きの本文は Claude Code か claude.ai に書いてもらいます。
+
+```bash
+note-semi-auto collect             # 記事を集める
+note-semi-auto export --count 1    # 新しい1件から「下書きの元ファイル」を drafts/ に作る
+```
+
+できたファイルを Claude Code で開き、次のように頼みます。
+
+> drafts/〇〇.md の BODY の目印を、ファイル内の「下書きの書き方」に従って本文に置き換えて。書き終えたら書き方のコメントを消し、status を draft にして。
+
+その後は通常どおり、自分で【要追記】を埋めて公開前チェックをしてから note に貼り付けます。
+
 ## 使い方(Windows / Mac 共通)
 
 ```bash
@@ -28,13 +43,14 @@ pip install -e .
 # 2. 設定ファイルを作る
 copy config.example.toml config.toml     # Mac は cp
 
-# 3. Claude API の認証
+# 3. (API を使う場合だけ)Claude API の認証
 ant auth login        # または 環境変数 ANTHROPIC_API_KEY を設定
 
 # 4. 実行
 note-semi-auto collect   # 収集だけ
 note-semi-auto list      # 未処理の記事を確認
-note-semi-auto draft     # 下書きを作る
+note-semi-auto export    # APIなし: 下書きの元ファイルを作る
+note-semi-auto draft     # APIあり: Claude API で下書きまで作る
 note-semi-auto run       # collect → draft を続けて
 ```
 
@@ -51,6 +67,13 @@ note-semi-auto run       # collect → draft を続けて
 ```bash
 pip install -e ".[dev]"
 pytest
+```
+
+Windows の PowerShell で日本語が文字化けするときは、実行前に次を打ってください。
+
+```powershell
+[Console]::OutputEncoding=[Text.Encoding]::UTF8
+$env:PYTHONIOENCODING='utf-8'
 ```
 
 テストは Claude API を呼びません(偽のクライアントを使います)。

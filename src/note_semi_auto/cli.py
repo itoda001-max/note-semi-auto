@@ -1,6 +1,7 @@
 """コマンドライン入口。
 
     note-semi-auto collect --config config.toml
+    note-semi-auto export  --config config.toml [--count 1]   (APIなし。下書きの元ファイルを作る)
     note-semi-auto draft   --config config.toml
     note-semi-auto run     --config config.toml   (collect → draft)
     note-semi-auto list    --config config.toml
@@ -13,7 +14,7 @@ import sys
 
 from .collect import collect
 from .config import load_config
-from .draft import draft_pending
+from .export import export_pending
 from .store import ItemStore
 
 
@@ -27,7 +28,21 @@ def _collect(cfg) -> int:
     return 1 if errors and not added else 0
 
 
+def _export(cfg, count: int) -> int:
+    results = export_pending(cfg, count=count)
+    print(f"作った下書きの元ファイル: {len(results)}件")
+    for r in results:
+        print(f"  - {r.path}")
+    if results:
+        print("次: このファイルを Claude Code か claude.ai に渡し、「BODY の目印を本文に置き換えて」と頼んでください。")
+    else:
+        print("未処理の記事がありません。先に collect を実行してください。")
+    return 0
+
+
 def _draft(cfg) -> int:
+    from .draft import draft_pending  # anthropic は API を使うときだけ読み込む
+
     results, errors = draft_pending(cfg)
     print(f"作った下書き: {len(results)}件")
     for r in results:
@@ -46,15 +61,17 @@ def _list(cfg) -> int:
         counts[it.status] = counts.get(it.status, 0) + 1
     print(" / ".join(f"{k}: {v}" for k, v in sorted(counts.items())) or "まだ何も収集していません")
     for it in items:
-        if it.status == "new":
-            print(f"  [未処理] {it.published[:10]} {it.title}")
+        if it.status in ("new", "exported"):
+            label = "未処理" if it.status == "new" else "本文待ち"
+            print(f"  [{label}] {it.published[:10]} {it.title}")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="note-semi-auto", description="note向け半自動記事パイプライン")
-    p.add_argument("command", choices=["collect", "draft", "run", "list"])
+    p.add_argument("command", choices=["collect", "export", "draft", "run", "list"])
     p.add_argument("--config", default="config.toml", help="設定ファイル(既定: config.toml)")
+    p.add_argument("--count", type=int, default=1, help="export で作る件数(1〜10、既定1)")
     args = p.parse_args(argv)
 
     try:
@@ -68,6 +85,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "collect":
         return _collect(cfg)
+    if args.command == "export":
+        if not 1 <= args.count <= 10:
+            print("--count は 1〜10 にしてください", file=sys.stderr)
+            return 2
+        return _export(cfg, args.count)
     if args.command == "draft":
         return _draft(cfg)
     if args.command == "list":
