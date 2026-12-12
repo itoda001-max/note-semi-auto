@@ -1,0 +1,26 @@
+[project]
+name = "note-semi-auto"
+version = "0.1.0"
+description = "note向け半自動記事パイプライン(情報収集 → AI下書き → 人間が確認して公開)"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.20",
+    "feedparser>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+note-semi-auto = "note_semi_auto.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
