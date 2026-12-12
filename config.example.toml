@@ -1,0 +1,28 @@
+# このファイルを config.toml にコピーして使います(config.toml は Git に入りません)。
+
+# 収集する RSS / Atom フィード。name は下書きの出典表示に使います。
+[[feeds]]
+name = "Anthropic News"
+url = "https://www.anthropic.com/news/rss.xml"
+
+[[feeds]]
+name = "OpenAI News"
+url = "https://openai.com/news/rss.xml"
+
+[collect]
+# 1フィードあたり取り込む最大件数
+max_items_per_feed = 10
+# 収集済み記事の保存先(JSON Lines)
+store_path = "data/items.jsonl"
+
+[draft]
+# 下書き Markdown の出力先
+output_dir = "drafts"
+# 1回の実行で下書きにする最大件数(大量生成はnoteのスパム判定の原因になるため少なめ)
+max_drafts_per_run = 3
+# 使う Claude モデル
+model = "claude-opus-5-5"
+# 思考の深さ: low / medium / high
+effort = "medium"
+# 記事の想定読者(プロンプトに入ります)
+audience = "AIを仕事で使い始めた日本の会社員・個人事業主"
