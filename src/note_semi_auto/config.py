@@ -23,6 +23,8 @@ class Config:
     model: str = "claude-opus-5-5"
     effort: str = "medium"
     audience: str = "AIを仕事で使い始めた日本の会社員・個人事業主"
+    include_keywords: tuple[str, ...] = ()
+    exclude_keywords: tuple[str, ...] = ()
     base_dir: Path = field(default=Path("."))
 
 
@@ -51,6 +53,12 @@ def load_config(path: str | Path) -> Config:
     if not 1 <= max_drafts <= 10:
         raise ValueError(f"{path}: max_drafts_per_run は 1〜10 にしてください(今: {max_drafts})")
 
+    def keywords(name: str) -> tuple[str, ...]:
+        v = collect.get(name, [])
+        if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+            raise ValueError(f"{path}: {name} は文字列のリストにしてください(例: [\"ChatGPT\", \"Claude\"])")
+        return tuple(x.strip() for x in v if x.strip())
+
     return Config(
         feeds=feeds,
         max_items_per_feed=int(collect.get("max_items_per_feed", 10)),
@@ -60,5 +68,7 @@ def load_config(path: str | Path) -> Config:
         model=str(draft.get("model", "claude-opus-5-5")),
         effort=effort,
         audience=str(draft.get("audience", Config.audience)),
+        include_keywords=keywords("include_keywords"),
+        exclude_keywords=keywords("exclude_keywords"),
         base_dir=base,
     )

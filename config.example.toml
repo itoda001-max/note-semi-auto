@@ -15,6 +15,11 @@ url = "https://openai.com/news/rss.xml"
 max_items_per_feed = 10
 # 収集済み記事の保存先(JSON Lines)
 store_path = "data/items.jsonl"
+# キーワードでの絞り込み(タイトルと要約で判定。大文字小文字は区別しない)
+# include_keywords が空なら全部取り込む。1つでも含めば取り込む。
+include_keywords = []
+# 1つでも含む記事は取り込まない(例: ["採用情報", "イベント告知"])
+exclude_keywords = []
 
 [draft]
 # 下書き Markdown の出力先

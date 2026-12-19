@@ -51,6 +51,14 @@ def parse_feed(feed: Feed, max_items: int, parser: Callable[[str], Any] = feedpa
     return items
 
 
+def matches_keywords(item: Item, include: tuple[str, ...], exclude: tuple[str, ...]) -> bool:
+    """タイトルと要約で絞り込む。include が空なら全部通す。大文字小文字は区別しない。"""
+    text = f"{item.title} {item.summary}".casefold()
+    if any(k.casefold() in text for k in exclude):
+        return False
+    return not include or any(k.casefold() in text for k in include)
+
+
 def collect(cfg: Config, parser: Callable[[str], Any] = feedparser.parse) -> tuple[list[Item], list[str]]:
     """全フィードを読み、新しい記事を保存する。(追加した記事, エラー文の一覧) を返す。
 
@@ -64,4 +72,5 @@ def collect(cfg: Config, parser: Callable[[str], Any] = feedparser.parse) -> tup
             candidates.extend(parse_feed(feed, cfg.max_items_per_feed, parser))
         except Exception as e:  # noqa: BLE001 - フィード単位で失敗を記録して続行する
             errors.append(str(e))
+    candidates = [c for c in candidates if matches_keywords(c, cfg.include_keywords, cfg.exclude_keywords)]
     return store.add_new(candidates), errors
