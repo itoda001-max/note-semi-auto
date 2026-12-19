@@ -14,8 +14,10 @@ class Item:
     source: str
     published: str  # ISO 8601 文字列。分からなければ空文字
     summary: str
-    status: str = "new"  # new → drafted / skipped
+    status: str = "new"  # new → exported / drafted → published(skipped)
     draft_path: str = ""
+    published_url: str = ""  # note で公開した記事の URL(published のとき)
+    published_at: str = ""
 
 
 class ItemStore:

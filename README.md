@@ -52,9 +52,27 @@ note-semi-auto list      # 未処理の記事を確認
 note-semi-auto export    # APIなし: 下書きの元ファイルを作る
 note-semi-auto draft     # APIあり: Claude API で下書きまで作る
 note-semi-auto run       # collect → draft を続けて
+note-semi-auto check drafts\〇〇.md        # 公開前チェック(【要追記】の残り、AI利用表記など)
+note-semi-auto published drafts\〇〇.md --url https://note.com/…   # 公開した記録を残す
 ```
 
 `config.toml` の `[[feeds]]` に収集したいフィードを追加してください。
+`[collect]` の `include_keywords` / `exclude_keywords` で、タイトルと要約のキーワードによる絞り込みができます。
+
+## 連載小説を note に貼る
+
+各話ファイル(`NN_第N話_タイトル.md`)から、「---本文ここから---」〜「---本文ここまで---」の本文と末尾のAI利用表記だけを抜き出します。
+
+```bash
+note-semi-auto novel "G:\マイドライブ\AI自動作成・半自動化\小説_終着駅の落とし物係" --out note貼り付け用
+note-semi-auto check "G:\マイドライブ\AI自動作成・半自動化\小説_終着駅の落とし物係"
+```
+
+`note貼り付け用\NN_第N話_….txt` の中身をそのまま note の本文に貼り、表示されたタイトル欄とハッシュタグを入れます。
+
+## 毎日自動で動かす
+
+`scripts\windows\daily.ps1` を Windows タスクスケジューラに登録します。手順は `docs/定期実行.md` を見てください。
 
 ## 費用の目安
 
@@ -69,7 +87,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Windows の PowerShell で日本語が文字化けするときは、実行前に次を打ってください。
+0.3.0 から、ツールが起動時に文字コードを UTF-8 に切り替えます。それでも文字化けするときは、実行前に次を打ってください。
 
 ```powershell
 [Console]::OutputEncoding=[Text.Encoding]::UTF8
@@ -81,6 +99,5 @@ $env:PYTHONIOENCODING='utf-8'
 ## まだやっていないこと
 
 - note エディタへの下書き自動保存(Playwright)。次の版で検討します。
-- 定期実行(タスクスケジューラ / cron)の設定例。
 
 詳しくは `docs/要件定義書.md` と `docs/引き継ぎ書.md` を見てください。
