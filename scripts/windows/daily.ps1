@@ -1,4 +1,4 @@
-# note-semi-auto を毎日動かすためのスクリプト(Windows タスクスケジューラから呼ぶ)
+﻿# note-semi-auto を毎日動かすためのスクリプト(Windows タスクスケジューラから呼ぶ)
 # やること: collect(記事を集める)→ export(APIなしで下書きの元ファイルを1件作る)→ list
 # noteへの投稿はしません。できた drafts\*.md を Claude Code に渡して本文を書いてもらいます。
 #
